@@ -7,6 +7,7 @@ import { PostsPage } from './pages/PostsPage'
 import { usePath } from './lib/router'
 import { resolveRoute } from './lib/routes'
 import { loadCategoriesPage } from './lib/pageLoaders'
+import { Link } from './components/Link'
 
 // Lazy so three.js (the ColorBends shader) stays out of the homepage bundle.
 const CategoriesPage = lazy(loadCategoriesPage)
@@ -23,11 +24,21 @@ const customViews = {
 const CREAM = '#f2ebe0'
 const NIGHT = '#050914'
 
+/**
+ * Only seen on a cold load of /posts (the home page preloads the chunk).
+ * Mirrors the categories page's empty frame so nothing shifts when it lands.
+ */
 function CategoriesFallback() {
   return (
-    <div className="min-h-dvh bg-[#050914] px-6 py-8 font-mono text-slate-400">
-      <a href="/" className="text-sm hover:text-white transition-colors">← escape</a>
-      <div className="min-h-[70vh] flex items-center justify-center text-sm">entering posts...</div>
+    <div className="relative min-h-dvh">
+      <div className="relative z-10 min-h-dvh flex flex-col px-6 py-8 max-w-2xl mx-auto">
+        <Link
+          to="/"
+          className="text-sm text-slate-400 hover:text-white font-mono block w-fit transition-colors"
+        >
+          ← escape
+        </Link>
+      </div>
     </div>
   )
 }

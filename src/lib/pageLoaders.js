@@ -1,13 +1,29 @@
 let categoriesPromise
+let categoriesModule = null
 
-/** Share one import promise between preloading and React.lazy. */
-export function loadCategoriesPage() {
-  categoriesPromise ??= import('../pages/CategoriesPage').then((module) => ({
-    default: module.CategoriesPage,
-  }))
+function importCategoriesPage() {
+  categoriesPromise ??= import('../pages/CategoriesPage').then((module) => {
+    categoriesModule = { default: module.CategoriesPage }
+    return categoriesModule
+  })
   return categoriesPromise
 }
 
+/** Starts fetching the categories chunk (on idle, or on intent to enter). */
 export function preloadCategoriesPage() {
-  return loadCategoriesPage()
+  return importCategoriesPage()
+}
+
+/**
+ * The React.lazy factory. A resolved native promise still settles a microtask
+ * later, so React.lazy would suspend once and flash the fallback even after a
+ * preload. When the chunk is already here, hand back a thenable that resolves
+ * synchronously instead, and lazy renders the page on the first pass.
+ */
+export function loadCategoriesPage() {
+  if (categoriesModule) {
+    const module = categoriesModule
+    return { then: (resolve) => resolve(module) }
+  }
+  return importCategoriesPage()
 }
