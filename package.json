@@ -8,6 +8,7 @@
     "build": "vite build",
     "postbuild": "node scripts/prerender-routes.mjs",
     "lint": "eslint .",
+    "test": "node --test 'src/**/*.test.js'",
     "preview": "vite preview",
     "map:build": "node scripts/build-europe-map.mjs"
   },

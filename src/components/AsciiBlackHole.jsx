@@ -1,22 +1,47 @@
 import { useEffect, useRef, useState } from 'react'
 
-import frames from '../blackhole-frames.json'
-
 const FRAME_MS = 100
 /** Cursor distance (px) from the center within which the hole reacts. */
 const REACH = 250
+/**
+ * ~200 kB of ASCII, so it is a static file rather than an import: index.html
+ * preloads it in parallel with the JS bundle, and it stays out of that bundle.
+ */
+const FRAMES_URL = '/blackhole-frames.json'
+
+let framesPromise
+function loadFrames() {
+  framesPromise ??= fetch(FRAMES_URL).then((res) => {
+    if (!res.ok) throw new Error(`${FRAMES_URL}: ${res.status}`)
+    return res.json()
+  })
+  return framesPromise
+}
 
 export function AsciiBlackHole({ onEnter, onIntent }) {
+  const [frames, setFrames] = useState(null)
   const [frameIndex, setFrameIndex] = useState(0)
   const [glow, setGlow] = useState(0)
   const containerRef = useRef(null)
 
   useEffect(() => {
+    let cancelled = false
+    loadFrames()
+      .then((data) => !cancelled && setFrames(data))
+      // The glow and click target still work; only the ASCII art is missing.
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!frames) return
     const interval = setInterval(() => {
       setFrameIndex((prev) => (prev + 1) % frames.length)
     }, FRAME_MS)
     return () => clearInterval(interval)
-  }, [])
+  }, [frames])
 
   const distanceFromCenter = (e) => {
     const rect = containerRef.current.getBoundingClientRect()
@@ -53,9 +78,11 @@ export function AsciiBlackHole({ onEnter, onIntent }) {
           opacity: 0.4 + glow * 0.4,
         }}
       />
-      <pre className="text-[color:var(--home-hole)] transition-colors duration-500 text-[3.5px] sm:text-[4.5px] md:text-[6px] leading-[1] font-mono select-none w-fit relative">
-        {frames[frameIndex].join('\n')}
-      </pre>
+      {frames && (
+        <pre className="text-[color:var(--home-hole)] transition-colors duration-500 text-[3.5px] sm:text-[4.5px] md:text-[6px] leading-[1] font-mono select-none w-fit relative motion-safe:animate-fade-in">
+          {frames[frameIndex].join('\n')}
+        </pre>
+      )}
     </div>
   )
 }

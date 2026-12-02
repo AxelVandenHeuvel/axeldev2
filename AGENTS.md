@@ -34,7 +34,7 @@ All routes are defined in `src/lib/routes.js`, which has no React imports so the
 | Path | Page |
 | --- | --- |
 | `/` | Home |
-| `/about`, `/contact` | Home with that panel open |
+| `/about`, `/resume`, `/contact` | Home with that panel open |
 | `/posts` | Categories (`cs`, `travel`, and a disabled `???`) |
 | `/posts/:category` | List of posts, newest first |
 | `/posts/:category/:slug` | A single post |
@@ -56,19 +56,25 @@ src/
   lib/router.js        usePath() + navigate()
   lib/routes.js        route table, slugs, allPaths() for prerendering
   lib/dates.js         MM/DD/YY post date parsing and sorting
+  lib/pageLoaders.js   shared lazy import for CategoriesPage, so the home page can preload it
   lib/usePrefersReducedMotion.js   shared reduced-motion hook
   pages/               one component per route
   components/          Link, AsciiBlackHole, ColorBends, GlitchArt, europe/ (cutscene parts)
   data/projects.js     cs posts (currently empty)
   data/travel.js       travel posts
   data/europe2026.js   Europe cutscene content: places, blurbs, photos, itinerary
+  data/europeMedia.js  which travel footage plays on which leg, and its opacity curves
   data/europeMap.js    generated map geometry - do not edit by hand
   lib/europe*.js, projection.js, landmass.js   cutscene camera and geometry
+  **/*.test.js         node:test unit tests for the cutscene logic (npm test)
 scripts/
   prerender-routes.mjs   postbuild route shells
   build-europe-map.mjs   regenerates data/europeMap.js (npm run map:build, run by hand)
 public/
+  blackhole-frames.json   home page black hole animation, fetched at runtime (preloaded in index.html)
+  resume/              the PDF shown in the resume panel
   images/europe2026/   trip photos (see the README there)
+  video/europe2026/    travel footage clips and their poster frames
 ```
 
 ## Content
@@ -78,7 +84,8 @@ The header comment in each file documents the fields.
 A post's URL slug defaults to its title, lowercased and hyphenated, and can be overridden with `slug`.
 - **Custom post pages:** a post with a `view` field renders a bespoke lazy-loaded component registered in `customViews` in `src/App.jsx` instead of the generic `PostPage`.
 Only `europe2026` exists today.
-- **About and contact** panel content lives in `src/pages/HomePage.jsx`.
+- **About, resume and contact** panel content lives in `src/pages/HomePage.jsx`.
+The resume panel embeds `public/resume/Axel_VandenHeuvel_SWE.pdf`; replace that file to update it.
 To add a panel, add its key to `panels` in `src/lib/routes.js` and its content to `panelContent`.
 - **Europe 2026** content is edited in `src/data/europe2026.js` only; everything else in the cutscene derives from it.
 
@@ -86,6 +93,7 @@ To add a panel, add its key to `panels` in `src/lib/routes.js` and its content t
 
 - `CategoriesPage` (three.js) and `Europe2026Page` are lazy-loaded so they stay out of the homepage bundle.
 Keep heavy dependencies behind `lazy()`.
+- The black hole's frame data (~200 kB) is a static file fetched in parallel with the JS bundle rather than imported, so it never inflates the homepage bundle.
 - The Europe cutscene's scroll loop mutates the DOM through refs inside `requestAnimationFrame` and never calls `setState` per frame.
 Preserve that when editing it.
 
@@ -96,7 +104,9 @@ npm run dev        local dev server
 npm run build      production build + route prerender
 npm run preview    serve dist/
 npm run lint       eslint
+npm test           unit tests (node:test)
 npm run map:build  regenerate the Europe map data (network, run by hand)
 ```
 
-`npm run lint` and `npm run build` must both pass cleanly before committing.
+`npm run lint`, `npm test` and `npm run build` must all pass cleanly before committing.
+CI runs all three before deploying.
