@@ -1,40 +1,10 @@
 import { useState } from 'react'
 
 import { ColorBends } from '../components/ColorBends'
-import { GlitchArt } from '../components/GlitchArt'
 import { Link } from '../components/Link'
 import { categories } from '../lib/routes'
 
-// FIGlet "Slant", matching the name on the home page.
-const titles = {
-  cs: [
-    '  __________',
-    ' / ___/ ___/',
-    '/ /__(__  )',
-    '\\___/____/',
-  ],
-  travel: [
-    '   __                        __',
-    '  / /__________ __   _____  / /',
-    ' / __/ ___/ __ `/ | / / _ \\/ /',
-    '/ /_/ /  / /_/ /| |/ /  __/ /',
-    '\\__/_/   \\__,_/ |___/\\___/_/',
-  ],
-  unknown: [
-    '  ___  ___  ___',
-    ' /__ \\/__ \\/__ \\',
-    '  / _/ / _/ / _/',
-    ' /_/  /_/  /_/',
-    '(_)  (_)  (_)',
-  ],
-}
-
-/**
- * Sized so the widest title ("travel", 31 columns, ~18.7em) spans the phone
- * width inside the 1.5rem gutters, capped at 22px on wide screens.
- */
-const TITLE_STYLE = { fontSize: 'clamp(10px, calc((100vw - 3rem) / 18.7), 22px)' }
-const TITLE_CLASS = 'font-mono leading-tight select-none w-fit'
+const TITLE_CLASS = 'font-mono text-3xl md:text-4xl leading-none tracking-tight select-none w-fit'
 
 const BEND_COLORS = ['#FF0066', '#00FF88', '#0066FF']
 
@@ -76,7 +46,7 @@ export function CategoriesPage() {
           ← escape
         </Link>
 
-        <nav aria-label="categories" className="flex-1 flex flex-col justify-center gap-12 py-16">
+        <nav aria-label="categories" className="flex-1 flex flex-col justify-center gap-8 py-16">
           {Object.entries(categories).map(([key, { title }], i) => (
             <Link
               key={key}
@@ -85,14 +55,11 @@ export function CategoriesPage() {
               style={{ animationDelay: `${i * 80}ms` }}
               {...track(key)}
             >
-              <span className="sr-only">{title}</span>
-              <pre
-                aria-hidden="true"
-                className={`${TITLE_CLASS} text-white/80 transition duration-300 group-hover:text-white group-hover:translate-x-1.5 group-focus-visible:text-white`}
-                style={TITLE_STYLE}
+              <span
+                className={`${TITLE_CLASS} block text-white/80 transition duration-300 group-hover:text-white group-hover:translate-x-1.5 group-focus-visible:text-white`}
               >
-                {titles[key].join('\n')}
-              </pre>
+                {title}
+              </span>
             </Link>
           ))}
 
@@ -102,12 +69,9 @@ export function CategoriesPage() {
             {...track('unknown')}
           >
             <span className="sr-only">coming soon</span>
-            <GlitchArt
-              lines={titles.unknown}
-              intense={active === 'unknown'}
-              className={`${TITLE_CLASS} text-slate-500`}
-              style={TITLE_STYLE}
-            />
+            <span aria-hidden="true" className={`${TITLE_CLASS} block text-slate-500`}>
+              ???
+            </span>
           </div>
         </nav>
       </div>
