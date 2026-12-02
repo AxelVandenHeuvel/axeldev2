@@ -6,7 +6,7 @@ import { navigate } from '../lib/router'
 import { panels } from '../lib/routes'
 import { preloadCategoriesPage } from '../lib/pageLoaders'
 
-const RESUME_URL = '/resume/Axel_VandenHeuvel_SWE.pdf'
+const RESUME_URL = '/resume/Axel_VandenHeuvel_2027.pdf'
 
 const panelContent = {
   about: {
@@ -171,7 +171,7 @@ export function HomePage({ panel }) {
                     </a>
                   </div>
                   <iframe
-                    src={`${active.document}#view=FitH`}
+                    src={`${active.document}#view=FitH&navpanes=0`}
                     title="Axel VandenHeuvel resume"
                     className="w-full h-[calc(85vh-9rem)] min-h-96 border border-[color:var(--home-rule)] bg-white"
                   />

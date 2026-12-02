@@ -85,7 +85,7 @@ A post's URL slug defaults to its title, lowercased and hyphenated, and can be o
 - **Custom post pages:** a post with a `view` field renders a bespoke lazy-loaded component registered in `customViews` in `src/App.jsx` instead of the generic `PostPage`.
 Only `europe2026` exists today.
 - **About, resume and contact** panel content lives in `src/pages/HomePage.jsx`.
-The resume panel embeds `public/resume/Axel_VandenHeuvel_SWE.pdf`; replace that file to update it.
+The resume panel embeds `public/resume/Axel_VandenHeuvel_2027.pdf`; replace that file to update it.
 To add a panel, add its key to `panels` in `src/lib/routes.js` and its content to `panelContent`.
 - **Europe 2026** content is edited in `src/data/europe2026.js` only; everything else in the cutscene derives from it.
 
