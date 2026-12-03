@@ -23,3 +23,107 @@
     background-color: rgba(249, 115, 22, 0.35);
   }
 }
+
+/* Rendered Markdown posts (content/posts, built by scripts/build-posts.mjs).
+   Monospace like the rest of the site, sized up a touch for reading. */
+@layer components {
+  .post-body {
+    @apply text-[15px] leading-7 text-slate-300;
+    overflow-wrap: break-word;
+  }
+
+  .post-body > * + * {
+    @apply mt-5;
+  }
+
+  .post-body h2 {
+    @apply text-lg font-medium text-white mt-12;
+  }
+
+  .post-body h3,
+  .post-body h4 {
+    @apply text-base font-medium text-white mt-10;
+  }
+
+  .post-body a {
+    @apply text-white underline decoration-white/30 underline-offset-4 transition-colors;
+  }
+
+  .post-body a:hover {
+    @apply decoration-white;
+  }
+
+  .post-body strong {
+    @apply font-semibold text-white;
+  }
+
+  .post-body ul {
+    @apply list-disc pl-6 space-y-1;
+  }
+
+  .post-body ol {
+    @apply list-decimal pl-6 space-y-1;
+  }
+
+  .post-body li::marker {
+    @apply text-slate-500;
+  }
+
+  .post-body blockquote {
+    @apply border-l-2 border-white/20 pl-4 text-slate-400;
+  }
+
+  .post-body hr {
+    @apply border-0 border-t border-white/10 my-10;
+  }
+
+  .post-body :not(pre) > code {
+    @apply text-[13px] text-white bg-white/[0.07] rounded-sm px-1.5 py-0.5;
+  }
+
+  .post-body img {
+    @apply w-full h-auto rounded-sm;
+  }
+
+  .post-body figure {
+    @apply my-8;
+  }
+
+  .post-body figcaption {
+    @apply text-xs text-slate-500 mt-2;
+  }
+
+  .post-body table {
+    @apply w-full text-sm border-collapse block overflow-x-auto;
+  }
+
+  .post-body th,
+  .post-body td {
+    @apply border-b border-white/10 py-2 pr-4 text-left align-top;
+  }
+
+  .post-body th {
+    @apply text-white font-medium;
+  }
+
+  /* Shiki writes the theme's background inline; a faint panel reads better
+     on the night page than GitHub's own grey. */
+  .post-body .code-block {
+    @apply relative;
+  }
+
+  .post-body .code-block pre {
+    @apply text-[13px] leading-6 rounded-sm border border-white/10 px-4 py-3 overflow-x-auto;
+    background-color: rgba(255, 255, 255, 0.03) !important;
+  }
+
+  /* The label sits in its own strip above the first line, so long lines
+     scrolled under it on a phone never collide with it. */
+  .post-body .code-block:has(.code-lang) pre {
+    @apply pt-7;
+  }
+
+  .post-body .code-lang {
+    @apply absolute top-1.5 right-3 text-[11px] leading-4 text-slate-500 select-none pointer-events-none;
+  }
+}

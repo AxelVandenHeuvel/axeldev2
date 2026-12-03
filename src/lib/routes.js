@@ -1,4 +1,5 @@
-import { projects } from '../data/projects.js'
+// Generated from content/posts/*.md by scripts/build-posts.mjs.
+import { posts } from '../data/generated/posts.js'
 import { travel } from '../data/travel.js'
 
 /**
@@ -21,7 +22,7 @@ export const panels = ['about', 'resume', 'contact']
  * registered in `categoryPages` in src/App.jsx (and has no post URLs).
  */
 export const categories = {
-  cs: { title: 'cs', posts: projects },
+  posts: { title: 'posts', posts },
   travel: { title: 'travel', posts: travel },
   space: { title: 'space', page: 'space' },
 }

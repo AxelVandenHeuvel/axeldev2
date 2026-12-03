@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 
 import { Link } from '../components/Link'
 import { newestFirst } from '../lib/dates'
+import { loadBody } from '../lib/postBodies'
 import { postPath } from '../lib/routes'
 
 export function PostsPage({ category, title, posts }) {
@@ -26,6 +27,9 @@ export function PostsPage({ category, title, posts }) {
             <div key={post.title}>
               <Link
                 to={postPath(category, post)}
+                // Markdown bodies are their own chunks; fetch on intent so the post opens instantly.
+                onPointerEnter={() => loadBody(post).catch(() => {})}
+                onFocus={() => loadBody(post).catch(() => {})}
                 className="w-full flex items-center justify-between gap-4 py-4 font-mono text-white hover:text-slate-300 transition-colors"
               >
                 <span className="text-sm">{post.title}</span>

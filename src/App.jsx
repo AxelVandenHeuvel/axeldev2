@@ -118,7 +118,8 @@ function App() {
           </Suspense>
         )
       }
-      return <PostPage post={route.post} backTo={backTo} />
+      // Keyed so moving between posts starts each one fresh.
+      return <PostPage key={path} post={route.post} backTo={backTo} />
     }
 
     default:

@@ -1,8 +1,9 @@
 /**
  * TRAVEL
  * ------
- * Same shape as projects (see src/data/projects.js). Entries auto-sort by
- * date (newest first) and open in the same detail view.
+ * Travel entries. Entries auto-sort by date (newest first) and open in the
+ * generic post view unless they set `view`. (The "posts" category is
+ * written in Markdown instead: content/posts, edited at /admin.)
  *
  * Each entry needs:
  *   title  - Where you went

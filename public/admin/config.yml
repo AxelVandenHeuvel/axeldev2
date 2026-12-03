@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+#
+# The posts editor at https://axelvh.dev/admin (Sveltia CMS).
+# Saving commits to main; the deploy workflow then builds and publishes.
+# Posts land in content/posts/<slug>.md and images in public/images/posts/,
+# and scripts/build-posts.mjs turns them into pages. See AGENTS.md.
+
+backend:
+  name: github
+  repo: AxelVandenHeuvel/axeldev2
+  branch: main
+  # Sign in with a GitHub personal access token (stored in this browser only).
+  # "Sign In with GitHub" needs an OAuth helper this site doesn't run yet;
+  # add `oauth` here along with `base_url` if one is set up later.
+  auth_methods: [token]
+  commit_messages:
+    create: 'Add post "{{slug}}"'
+    update: 'Update post "{{slug}}"'
+    delete: 'Delete post "{{slug}}"'
+    uploadMedia: 'Upload "{{path}}"'
+    deleteMedia: 'Delete "{{path}}"'
+
+site_url: https://axelvh.dev
+display_url: https://axelvh.dev
+
+media_folder: public/images/posts
+public_folder: /images/posts
+
+# Photos straight off a phone are several MB; store them as WebP, at most
+# 2048px on the long side.
+media_libraries:
+  default:
+    config:
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 2048
+          height: 2048
+
+# Plain lowercase ASCII file names, which is what the post URLs and
+# scripts/build-posts.mjs expect.
+slug:
+  encoding: ascii
+  clean_accents: true
+  maxlength: 80
+
+collections:
+  - name: posts
+    label: Posts
+    label_singular: Post
+    description: Shown at axelvh.dev/posts/posts, newest first.
+    folder: content/posts
+    extension: md
+    format: frontmatter
+    create: true
+    slug:
+      template: '{{title}}'
+      # The slug is the post's URL, so it is fixed once the post is saved.
+      editable: [create]
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase letters, numbers and single hyphens, like my-first-post']
+      hint: The end of the post's address, axelvh.dev/posts/posts/...
+    summary: '{{title}}'
+    sortable_fields:
+      - title
+      - { field: date, default_sort: desc }
+    preview_path: /posts/posts/{{slug}}
+    fields:
+      - name: title
+        label: Title
+        widget: string
+      - name: date
+        label: Date
+        widget: datetime
+        type: date
+        default: '{{now}}'
+      - name: draft
+        label: Draft
+        widget: boolean
+        default: false
+        required: false
+        hint: Drafts are saved to the repo but not shown on the site.
+      - name: body
+        label: Body
+        widget: markdown
+        editor_components: [code-block, image, table, hr]
