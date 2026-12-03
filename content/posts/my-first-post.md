@@ -6,4 +6,4 @@ draft: false
 
 `print("Hello World")`
 
-![waterfall](/images/posts/F287739A-3BBB-46F0-9B74-96D2EADA8470_4_5005_c.webp)
+![mountain](/images/posts/66E13DF7-FB97-4E95-BA78-5ADDE29DB5FB_1_102_a.webp)
