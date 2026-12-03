@@ -8,7 +8,7 @@ import { travel } from '../data/travel.js'
  *   /                        home
  *   /about, /resume, /contact home with that panel open
  *   /posts                   categories
- *   /posts/:category         post list
+ *   /posts/:category         post list, or a category's own page
  *   /posts/:category/:slug   a single post
  */
 
@@ -16,9 +16,14 @@ const SITE_NAME = 'Axel VandenHeuvel'
 
 export const panels = ['about', 'resume', 'contact']
 
+/**
+ * A category either lists `posts` or, with `page`, renders a bespoke page
+ * registered in `categoryPages` in src/App.jsx (and has no post URLs).
+ */
 export const categories = {
   cs: { title: 'cs', posts: projects },
   travel: { title: 'travel', posts: travel },
+  space: { title: 'space', page: 'space' },
 }
 
 function slugify(text) {
@@ -51,6 +56,10 @@ export function resolveRoute(path) {
 
   const list = categories[category]
   if (!list) return notFound()
+  if (list.page) {
+    if (slug) return notFound()
+    return { name: 'categoryPage', category, page: list.page, title: `${list.title} - ${SITE_NAME}` }
+  }
   if (!slug) {
     return { name: 'list', category, list, title: `${list.title} - ${SITE_NAME}` }
   }
@@ -70,7 +79,7 @@ export function allPaths() {
     '/',
     ...panels.map((p) => `/${p}`),
     '/posts',
-    ...Object.entries(categories).flatMap(([key, { posts }]) => [
+    ...Object.entries(categories).flatMap(([key, { posts = [] }]) => [
       `/posts/${key}`,
       ...posts.map((post) => postPath(key, post)),
     ]),

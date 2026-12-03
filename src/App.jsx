@@ -6,11 +6,16 @@ import { PostPage } from './pages/PostPage'
 import { PostsPage } from './pages/PostsPage'
 import { usePath } from './lib/router'
 import { resolveRoute } from './lib/routes'
-import { loadCategoriesPage } from './lib/pageLoaders'
+import { categoriesPage, spacePage } from './lib/pageLoaders'
 import { Link } from './components/Link'
 
 // Lazy so three.js (the ColorBends shader) stays out of the homepage bundle.
-const CategoriesPage = lazy(loadCategoriesPage)
+const CategoriesPage = categoriesPage.Component
+
+// Categories with a `page` field render one of these instead of a post list.
+const categoryPages = {
+  space: spacePage.Component,
+}
 
 // Posts can opt into a bespoke page via a `view` field. Lazy so the map data
 // and cutscene machinery stay out of the homepage bundle.
@@ -44,6 +49,22 @@ function CategoriesFallback() {
 }
 
 /** Matched on <html> so overscroll and lazy-load gaps never flash the wrong color. */
+/** The empty frame of a night list page (back link only), for cold loads. */
+function PageFallback() {
+  return (
+    <div className="min-h-dvh bg-[#050914]">
+      <div className="px-6 py-8 max-w-2xl mx-auto">
+        <Link
+          to="/posts"
+          className="text-sm text-slate-400 hover:text-white font-mono block w-fit transition-colors mb-4"
+        >
+          ← back
+        </Link>
+      </div>
+    </div>
+  )
+}
+
 function backgroundFor(route) {
   if (route.name === 'home') return CREAM
   if (route.name === 'notFound') return CREAM
@@ -74,6 +95,15 @@ function App() {
           <CategoriesPage />
         </Suspense>
       )
+
+    case 'categoryPage': {
+      const Page = categoryPages[route.page]
+      return (
+        <Suspense fallback={<PageFallback />}>
+          <Page />
+        </Suspense>
+      )
+    }
 
     case 'list':
       return <PostsPage category={route.category} title={route.list.title} posts={route.list.posts} />

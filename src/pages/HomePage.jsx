@@ -4,7 +4,7 @@ import { AsciiBlackHole } from '../components/AsciiBlackHole'
 import { Link } from '../components/Link'
 import { navigate } from '../lib/router'
 import { panels } from '../lib/routes'
-import { preloadCategoriesPage } from '../lib/pageLoaders'
+import { categoriesPage } from '../lib/pageLoaders'
 
 const RESUME_URL = '/resume/Axel_VandenHeuvel_2027.pdf'
 
@@ -85,7 +85,7 @@ export function HomePage({ panel }) {
   }, [panel])
 
   useEffect(() => {
-    const preload = () => preloadCategoriesPage().catch(() => {})
+    const preload = () => categoriesPage.preload().catch(() => {})
     if ('requestIdleCallback' in window) {
       const id = window.requestIdleCallback(preload, { timeout: 1200 })
       return () => window.cancelIdleCallback(id)
@@ -95,7 +95,7 @@ export function HomePage({ panel }) {
   }, [])
 
   const enterPosts = () => {
-    preloadCategoriesPage()
+    categoriesPage.preload()
       .then(() => navigate('/posts'))
       .catch(() => navigate('/posts'))
   }
@@ -185,7 +185,7 @@ export function HomePage({ panel }) {
       <h1 className="sr-only">Axel VandenHeuvel</h1>
       <NameArt lines={FIRST_NAME} />
 
-      <AsciiBlackHole onEnter={enterPosts} onIntent={preloadCategoriesPage} />
+      <AsciiBlackHole onEnter={enterPosts} onIntent={categoriesPage.preload} />
 
       <NameArt lines={LAST_NAME} />
     </main>

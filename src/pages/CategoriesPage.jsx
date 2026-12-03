@@ -1,12 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { ColorBends } from '../components/ColorBends'
 import { Link } from '../components/Link'
+import { loadSpaceFeed } from '../lib/loadSpaceFeed'
+import { spacePage } from '../lib/pageLoaders'
 import { categories } from '../lib/routes'
 
 const TITLE_CLASS = 'font-mono text-3xl md:text-4xl leading-none tracking-tight select-none w-fit'
 
 const BEND_COLORS = ['#FF0066', '#00FF88', '#0066FF']
+
+/** The space page's code and its feed, fetched before the click lands. */
+function preloadSpace() {
+  spacePage.preload().catch(() => {})
+  loadSpaceFeed().catch(() => {})
+}
 
 export function CategoriesPage() {
   // Which entry is hovered or focused; the background leans in while set.
@@ -17,6 +25,16 @@ export function CategoriesPage() {
     onFocus: () => setActive(key),
     onBlur: () => setActive(null),
   })
+
+  // Small, so fetch it while the visitor is still choosing.
+  useEffect(() => {
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(preloadSpace, { timeout: 1500 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = window.setTimeout(preloadSpace, 500)
+    return () => window.clearTimeout(id)
+  }, [])
 
   return (
     <div className="relative min-h-dvh">
@@ -62,17 +80,6 @@ export function CategoriesPage() {
               </span>
             </Link>
           ))}
-
-          <div
-            className="w-fit cursor-default motion-safe:animate-rise"
-            style={{ animationDelay: `${Object.keys(categories).length * 80}ms` }}
-            {...track('unknown')}
-          >
-            <span className="sr-only">coming soon</span>
-            <span aria-hidden="true" className={`${TITLE_CLASS} block text-slate-500`}>
-              ???
-            </span>
-          </div>
         </nav>
       </div>
     </div>
