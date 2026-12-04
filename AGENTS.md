@@ -18,6 +18,7 @@ The categories page has an animated three.js `ColorBends` shader behind it, with
 Hovering a category brightens the shader and bends it toward the cursor.
 - **Space** (`/posts/space`) is a self-updating digest: today's NASA picture, the next few launches with live countdowns, and space news headlines grouped by day, each linking out.
 Headlines and links only, never article text.
+News older than a week drops off, both when the feed is built and on the page itself.
 - **Posts** (`/posts/posts`) are written in Markdown and rendered with the same night monospace look; code blocks are highlighted at build time.
 - **Europe 2026** is the exception: a bespoke aged-paper map cutscene with its own fonts (Cinzel, IM Fell English SC, Special Elite), loaded only on that page.
 - Keep it fast on mobile, keep tap targets comfortable, and avoid low-contrast or tiny text.

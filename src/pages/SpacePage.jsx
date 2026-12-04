@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { Link } from '../components/Link'
 import { loadSpaceFeed } from '../lib/loadSpaceFeed'
-import { countdown, dayLabel, groupByDay, timeAgo } from '../lib/spaceFeed'
+import { countdown, dayLabel, groupByDay, isFresh, timeAgo } from '../lib/spaceFeed'
 
 /**
  * /posts/space: an auto-updating digest of space news. The feed is built at
@@ -128,6 +128,7 @@ export function SpacePage() {
   // Tick every second only while a countdown is on screen.
   const ticking = feed?.launches?.some((l) => l.exact)
   const now = useNow(ticking ? 1000 : 60000)
+  const news = feed?.news?.filter((item) => isFresh(item, now)) ?? []
 
   return (
     <div className="min-h-dvh bg-[#050914] font-mono">
@@ -148,7 +149,7 @@ export function SpacePage() {
           <div className="motion-safe:animate-fade-in">
             {feed.picture && <Picture picture={feed.picture} />}
             {feed.launches?.length > 0 && <Launches launches={feed.launches} now={now} />}
-            {feed.news?.length > 0 && <News news={feed.news} now={now} />}
+            {news.length > 0 && <News news={news} now={now} />}
           </div>
         )}
       </div>

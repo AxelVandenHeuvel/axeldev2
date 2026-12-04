@@ -6,6 +6,7 @@ import {
   dayLabel,
   decodeEntities,
   groupByDay,
+  isFresh,
   mergeNews,
   newsFromRss,
   newsFromSnapi,
@@ -70,7 +71,7 @@ test('mergeNews drops stale, future-dated and picture posts, and applies the lim
   const merged = mergeNews(
     [
       [
-        story('Too old', 'https://a.com/1', 24 * 20),
+        story('Too old', 'https://a.com/1', 24 * 7 + 1),
         story('From the future', 'https://a.com/2', -5),
         story('APOD: A nebula', 'https://a.com/3', 1),
         story('Approach Above Africa', 'https://www.nasa.gov/image-article/approach/', 1),
@@ -151,4 +152,9 @@ test('dayLabel and groupByDay group by local calendar day', () => {
     now
   )
   assert.deepEqual(groups.map((g) => [g.label, g.items.length]), [['today', 2], ['yesterday', 1]])
+})
+
+test('isFresh keeps stories up to a week old', () => {
+  assert.equal(isFresh(story('Six days', 'https://a.com/6', 24 * 6), NOW), true)
+  assert.equal(isFresh(story('Just over a week', 'https://a.com/7', 24 * 7 + 1), NOW), false)
 })

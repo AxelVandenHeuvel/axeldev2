@@ -17,7 +17,7 @@
 export const FEED_URL = '/space-feed.json'
 
 export const NEWS_LIMIT = 60
-export const NEWS_MAX_AGE_DAYS = 14
+export const NEWS_MAX_AGE_DAYS = 7
 export const LAUNCH_LIMIT = 3
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -95,11 +95,18 @@ export function newsFromRss(items, source) {
 }
 
 /**
+ * Stories published within the last NEWS_MAX_AGE_DAYS. The page applies this
+ * too, so a story ages out on time even if the feed it came in is hours old.
+ */
+export function isFresh(item, now = Date.now(), maxAgeDays = NEWS_MAX_AGE_DAYS) {
+  return Date.parse(item.publishedAt) >= now - maxAgeDays * DAY_MS
+}
+
+/**
  * Newest first, one entry per story. Outlets syndicate each other, so a story
  * is a duplicate if either its URL or its headline was already seen.
  */
 export function mergeNews(lists, { now = Date.now(), limit = NEWS_LIMIT, maxAgeDays = NEWS_MAX_AGE_DAYS } = {}) {
-  const oldest = now - maxAgeDays * DAY_MS
   // A little slack for clock skew; anything further ahead is a bad timestamp.
   const newest = now + 60 * 60 * 1000
   const seenUrls = new Set()
@@ -109,7 +116,7 @@ export function mergeNews(lists, { now = Date.now(), limit = NEWS_LIMIT, maxAgeD
     .flat()
     .filter((item) => {
       const time = Date.parse(item.publishedAt)
-      return time >= oldest && time <= newest && !isPicturePost(item)
+      return isFresh(item, now, maxAgeDays) && time <= newest && !isPicturePost(item)
     })
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
     .filter((item) => {
