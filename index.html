@@ -9,6 +9,13 @@
     <title>Axel VandenHeuvel</title>
     <!-- Black hole animation frames: fetched in parallel with the JS bundle. Stripped from non-home shells by scripts/prerender-routes.mjs. -->
     <link rel="preload" href="/blackhole-frames.json" as="fetch" crossorigin />
+    <!-- The home page's hidden dark mode (src/lib/homeTheme.js): paint night before the app boots, so it never flashes cream. -->
+    <script>
+      try {
+        if (localStorage.getItem('home-dark') === '1' && /^\/(about|resume|contact)?\/?$/.test(location.pathname))
+          document.documentElement.style.backgroundColor = '#050914'
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

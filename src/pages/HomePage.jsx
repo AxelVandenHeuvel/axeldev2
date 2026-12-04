@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 
 import { AsciiBlackHole } from '../components/AsciiBlackHole'
 import { Link } from '../components/Link'
+import { Stars } from '../components/Stars'
+import { CREAM, NIGHT, setHomeDark, useHomeDark } from '../lib/homeTheme'
 import { navigate } from '../lib/router'
 import { panels } from '../lib/routes'
 import { categoriesPage } from '../lib/pageLoaders'
@@ -25,16 +27,30 @@ const panelContent = {
 }
 
 const HOME_COLORS = {
-  '--home-bg': '#f2ebe0',
-  '--home-ink': '#262626',
-  '--home-hole': '#262626',
-  '--home-glow': '#f97316',
-  '--home-panel': '#f2ebe0',
-  '--home-panel-edge': '#262626',
-  '--home-body': '#525252',
-  '--home-muted': '#a3a3a3',
-  '--home-rule': '#d4d4d4',
-  '--home-backdrop': 'rgba(0, 0, 0, 0.1)',
+  light: {
+    '--home-bg': CREAM,
+    '--home-ink': '#262626',
+    '--home-hole': '#262626',
+    '--home-glow': '#f97316',
+    '--home-panel': CREAM,
+    '--home-panel-edge': '#262626',
+    '--home-body': '#525252',
+    '--home-muted': '#a3a3a3',
+    '--home-rule': '#d4d4d4',
+    '--home-backdrop': 'rgba(0, 0, 0, 0.1)',
+  },
+  dark: {
+    '--home-bg': NIGHT,
+    '--home-ink': '#f8fafc',
+    '--home-hole': '#f8fafc',
+    '--home-glow': '#f97316',
+    '--home-panel': '#0b1120',
+    '--home-panel-edge': 'rgba(248, 250, 252, 0.6)',
+    '--home-body': '#cbd5e1',
+    '--home-muted': '#64748b',
+    '--home-rule': 'rgba(248, 250, 252, 0.12)',
+    '--home-backdrop': 'rgba(0, 0, 0, 0.5)',
+  },
 }
 
 // FIGlet "Slant". Regenerate with: npx figlet -f Slant "AXEL"
@@ -73,7 +89,27 @@ function NameArt({ lines }) {
   )
 }
 
+/**
+ * The hidden dark mode switch: a faint moon (or sun) in the top corner,
+ * small on screen but with a full-size tap target.
+ */
+function DarkModeToggle({ dark }) {
+  return (
+    <button
+      type="button"
+      onClick={() => setHomeDark(!dark)}
+      aria-pressed={dark}
+      aria-label="dark mode"
+      title={dark ? 'lights on' : 'lights off'}
+      className="absolute top-1 right-1 md:top-3 md:right-3 z-20 grid place-items-center h-11 w-11 rounded-sm font-mono text-sm text-[color:var(--home-muted)] opacity-40 hover:opacity-100 focus-visible:opacity-100 outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--home-ink)] transition-[opacity,color] duration-300 select-none"
+    >
+      {dark ? '☼\uFE0E' : '☾\uFE0E'}
+    </button>
+  )
+}
+
 export function HomePage({ panel }) {
+  const dark = useHomeDark()
   const active = panel ? panelContent[panel] : null
   const close = () => navigate('/')
 
@@ -102,8 +138,8 @@ export function HomePage({ panel }) {
 
   return (
     <main
-      style={HOME_COLORS}
-      className="h-dvh bg-[color:var(--home-bg)] text-[color:var(--home-ink)] transition-colors duration-500 flex flex-col justify-between px-6 pt-20 pb-8 md:py-8 overflow-hidden relative">
+      style={HOME_COLORS[dark ? 'dark' : 'light']}
+      className="isolate h-dvh bg-[color:var(--home-bg)] text-[color:var(--home-ink)] transition-colors duration-500 flex flex-col justify-between px-6 pt-20 pb-8 md:py-8 overflow-hidden relative">
       <nav className="absolute left-1/2 -translate-x-1/2 top-4 flex flex-row gap-6 md:left-8 md:translate-x-0 md:top-1/2 md:-translate-y-1/2 md:flex-col md:items-start md:gap-4 items-center font-mono text-sm z-20">
         {panels.map((link) => (
           <Link
@@ -147,10 +183,10 @@ export function HomePage({ panel }) {
                       href={link.href}
                       target={link.href.startsWith('http') ? '_blank' : undefined}
                       rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      className="flex items-center justify-between gap-4 py-3 border-b border-[color:var(--home-rule)] text-[color:var(--home-body)] hover:text-[color:var(--home-ink)] transition-colors"
+                      className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4 py-3 border-b border-[color:var(--home-rule)] text-[color:var(--home-body)] hover:text-[color:var(--home-ink)] transition-colors"
                     >
                       <span className="text-sm text-[color:var(--home-muted)]">{link.label}</span>
-                      <span className="hover:underline break-all text-right">{link.value}</span>
+                      <span className="hover:underline break-words sm:text-right">{link.value}</span>
                     </a>
                   ))}
                 </div>
@@ -181,6 +217,9 @@ export function HomePage({ panel }) {
           </div>
         </div>
       )}
+
+      <Stars visible={dark} />
+      <DarkModeToggle dark={dark} />
 
       <h1 className="sr-only">Axel VandenHeuvel</h1>
       <NameArt lines={FIRST_NAME} />

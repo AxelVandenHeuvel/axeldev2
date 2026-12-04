@@ -13,6 +13,7 @@ It is not a conventional portfolio with a hero, skills grid, or contact form, an
 
 - **Home** is a cream (`#f2ebe0`) screen with the name in ASCII letters and an animated ASCII black hole in the middle.
 Clicking or pressing Enter on the black hole enters the site.
+A faint moon in the top-right corner is a hidden dark mode: night background, white text and twinkling kaomoji stars (`src/components/Stars.jsx`), remembered in the browser by `src/lib/homeTheme.js`.
 - **Inner pages** are night (`#050914`) with light monospace text.
 The categories page has an animated three.js `ColorBends` shader behind it, with the category names in large plain monospace text.
 Hovering a category brightens the shader and bends it toward the cursor.
@@ -65,9 +66,10 @@ src/
   lib/pageLoaders.js   preloadable lazy pages (categories, space) that render without a Suspense flash
   lib/spaceFeed.js     space feed shape, parsing, merging and display helpers (Node and browser)
   lib/loadSpaceFeed.js cached fetch of /space-feed.json
+  lib/homeTheme.js     the home page's hidden dark mode (index.html reads the same key to avoid a flash)
   lib/usePrefersReducedMotion.js   shared reduced-motion hook
   pages/               one component per route
-  components/          Link, AsciiBlackHole, ColorBends, europe/ (cutscene parts)
+  components/          Link, AsciiBlackHole, Stars, ColorBends, europe/ (cutscene parts)
   data/generated/      built from content/posts by build-posts.mjs, not committed
   data/travel.js       travel posts
   data/europe2026.js   Europe cutscene content: places, blurbs, photos, itinerary

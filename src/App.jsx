@@ -4,6 +4,7 @@ import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PostPage } from './pages/PostPage'
 import { PostsPage } from './pages/PostsPage'
+import { CREAM, NIGHT, useHomeDark } from './lib/homeTheme'
 import { usePath } from './lib/router'
 import { resolveRoute } from './lib/routes'
 import { categoriesPage, spacePage } from './lib/pageLoaders'
@@ -26,8 +27,6 @@ const customViews = {
   },
 }
 
-const CREAM = '#f2ebe0'
-const NIGHT = '#050914'
 
 /**
  * Only seen on a cold load of /posts (the home page preloads the chunk).
@@ -48,7 +47,6 @@ function CategoriesFallback() {
   )
 }
 
-/** Matched on <html> so overscroll and lazy-load gaps never flash the wrong color. */
 /** The empty frame of a night list page (back link only), for cold loads. */
 function PageFallback() {
   return (
@@ -65,8 +63,9 @@ function PageFallback() {
   )
 }
 
-function backgroundFor(route) {
-  if (route.name === 'home') return CREAM
+/** Matched on <html> so overscroll and lazy-load gaps never flash the wrong color. */
+function backgroundFor(route, homeDark) {
+  if (route.name === 'home') return homeDark ? NIGHT : CREAM
   if (route.name === 'notFound') return CREAM
   return customViews[route.post?.view]?.background ?? NIGHT
 }
@@ -75,7 +74,8 @@ function App() {
   const path = usePath()
   const route = resolveRoute(path)
 
-  const background = backgroundFor(route)
+  const homeDark = useHomeDark()
+  const background = backgroundFor(route, homeDark)
 
   useEffect(() => {
     document.title = route.title
