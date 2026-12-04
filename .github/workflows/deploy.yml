@@ -4,7 +4,9 @@ on:
   push:
     branches: ["main"]
   # Rebuilds refresh the space feed (scripts/build-space-feed.mjs).
-  # Off the hour, when GitHub's scheduler is least congested.
+  # Off the hour, when GitHub's scheduler is least congested. GitHub only
+  # registers a schedule when this file changes on main, so if scheduled
+  # runs ever stop appearing, push a change to this file.
   schedule:
     - cron: '17 */3 * * *'
   workflow_dispatch:
