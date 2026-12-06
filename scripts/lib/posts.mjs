@@ -82,6 +82,15 @@ const escapeHtml = (text) =>
 const isExternal = (href) => /^https?:\/\//i.test(href)
 
 /**
+ * A link typed as a bare address ("github.com/me/repo" or "www.x.com") has no
+ * scheme, so a browser would treat it as a path on this site. Give it https.
+ */
+export function normalizeHref(href) {
+  const bareDomain = /^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?::\d+)?(?:[/?#]|$)/i
+  return bareDomain.test(href) ? `https://${href}` : href
+}
+
+/**
  * Renders Markdown bodies to HTML. Create one per build: it owns a Shiki
  * highlighter that loads each code language the first time a post uses it.
  */
@@ -112,6 +121,7 @@ export async function createRenderer() {
       },
       link({ href, title, tokens }) {
         const text = this.parser.parseInline(tokens)
+        href = normalizeHref(href)
         const attrs = [`href="${escapeHtml(href)}"`]
         if (title) attrs.push(`title="${escapeHtml(title)}"`)
         if (isExternal(href)) attrs.push('target="_blank"', 'rel="noopener noreferrer"')

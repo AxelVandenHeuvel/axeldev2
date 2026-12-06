@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { createRenderer, listDate, loadPosts, parseFrontMatter, PostError, postMeta } from './posts.mjs'
+import { createRenderer, listDate, loadPosts, normalizeHref, parseFrontMatter, PostError, postMeta } from './posts.mjs'
 
 test('parseFrontMatter splits header fields from the body', () => {
   const { data, body } = parseFrontMatter('---\ntitle: Hello\ndate: 2026-12-03\n---\n\n# Body\n')
@@ -51,6 +51,21 @@ test('rendering opens external links in a new tab and lazy-loads images', async 
   assert.match(html, /<a href="https:\/\/example.com" target="_blank" rel="noopener noreferrer">ext<\/a>/)
   assert.match(html, /<a href="\/posts\/travel">int<\/a>/)
   assert.match(html, /<img src="\/images\/posts\/cat.webp" alt="A &quot;cat&quot;" loading="lazy" decoding="async">/)
+})
+
+test('normalizeHref gives bare web addresses https and leaves the rest alone', () => {
+  assert.equal(normalizeHref('github.com/AxelVandenHeuvel/alter'), 'https://github.com/AxelVandenHeuvel/alter')
+  assert.equal(normalizeHref('www.example.com'), 'https://www.example.com')
+  assert.equal(normalizeHref('example.co.uk/a?b#c'), 'https://example.co.uk/a?b#c')
+  for (const href of ['https://a.com', 'http://a.com', '/posts/travel', '#notes', 'mailto:me@a.com']) {
+    assert.equal(normalizeHref(href), href)
+  }
+})
+
+test('rendering turns a bare address into an external link', async () => {
+  const render = await createRenderer()
+  const html = await render('check it out: [Alter](github.com/AxelVandenHeuvel/alter)')
+  assert.match(html, /check it out: <a href="https:\/\/github.com\/AxelVandenHeuvel\/alter" target="_blank" rel="noopener noreferrer">Alter<\/a>/)
 })
 
 test('loadPosts skips drafts and reports the offending file', async () => {
