@@ -43,7 +43,7 @@ const HOME_COLORS = {
     '--home-bg': NIGHT,
     '--home-ink': '#f8fafc',
     '--home-hole': '#f8fafc',
-    '--home-glow': '#f97316',
+    '--home-glow': '#3b82f6',
     '--home-panel': '#0b1120',
     '--home-panel-edge': 'rgba(248, 250, 252, 0.6)',
     '--home-body': '#cbd5e1',

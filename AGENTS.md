@@ -13,7 +13,7 @@ It is not a conventional portfolio with a hero, skills grid, or contact form, an
 
 - **Home** is a cream (`#f2ebe0`) screen with the name in ASCII letters and an animated ASCII black hole in the middle.
 Clicking or pressing Enter on the black hole enters the site.
-A faint moon in the top-right corner is a hidden dark mode: night background, white text and twinkling kaomoji stars (`src/components/Stars.jsx`), remembered in the browser by `src/lib/homeTheme.js`.
+A faint moon in the top-right corner is a hidden dark mode: night background, white text, a blue glow and twinkling white kaomoji stars, never more than three symbols side by side (`src/lib/starField.js`), remembered in the browser by `src/lib/homeTheme.js`.
 - **Inner pages** are night (`#050914`) with light monospace text.
 The categories page has an animated three.js `ColorBends` shader behind it, with the category names in large plain monospace text.
 Hovering a category brightens the shader and bends it toward the cursor.
@@ -67,6 +67,7 @@ src/
   lib/spaceFeed.js     space feed shape, parsing, merging and display helpers (Node and browser)
   lib/loadSpaceFeed.js cached fetch of /space-feed.json
   lib/homeTheme.js     the home page's hidden dark mode (index.html reads the same key to avoid a flash)
+  lib/starField.js     seeded layout of the dark mode stars
   lib/usePrefersReducedMotion.js   shared reduced-motion hook
   pages/               one component per route
   components/          Link, AsciiBlackHole, Stars, ColorBends, europe/ (cutscene parts)
@@ -76,7 +77,7 @@ src/
   data/europeMedia.js  which travel footage plays on which leg, and its opacity curves
   data/europeMap.js    generated map geometry - do not edit by hand
   lib/europe*.js, projection.js, landmass.js   cutscene camera and geometry
-  **/*.test.js         node:test unit tests for the cutscene and space feed logic (npm test)
+  **/*.test.js         node:test unit tests for the cutscene, space feed and star field logic (npm test)
 content/
   posts/<slug>.md      Markdown posts: front matter (title, date, draft) + body
 scripts/
