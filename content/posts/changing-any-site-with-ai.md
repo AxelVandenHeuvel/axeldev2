@@ -10,4 +10,4 @@ I thought this was a great idea but I could just run it through a Claude API so 
 
 I built out Alter as my version of this idea that does exactly that. It connects to your Claude API key and it allows you to change different things you don't like about sites or run little scripts like downloading the contents of the page as a md or txt.
 
-[check it out: Alter](github.com/AxelVandenHeuvel/alter)
+check it out: [Alter](https://github.com/AxelVandenHeuvel/alter)
