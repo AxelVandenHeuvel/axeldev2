@@ -21,7 +21,8 @@ import { XMLParser } from 'fast-xml-parser'
 
 import {
   mergeNews,
-  newsFromRss,
+  NEWS_MAX_AGE_DAYS,
+  newsFromNasaPressReleases,
   newsFromSnapi,
   pictureFromApod,
   pictureFromIotd,
@@ -33,9 +34,13 @@ const LIVE_FEED = process.env.SPACE_FEED_LIVE_URL ?? 'https://axelvh.dev/space-f
 const NASA_API_KEY = process.env.NASA_API_KEY || 'DEMO_KEY'
 const TIMEOUT_MS = 20000
 
+// News sources ask for the whole window the page shows (a week), not a fixed
+// number of stories, so a busy day never pushes the rest of the week out.
+const SINCE = new Date(Date.now() - NEWS_MAX_AGE_DAYS * 24 * 60 * 60 * 1000).toISOString()
+
 const SOURCES = {
-  snapi: 'https://api.spaceflightnewsapi.net/v4/articles/?limit=100&ordering=-published_at',
-  nasaNews: 'https://www.nasa.gov/news-release/feed/',
+  snapi: `https://api.spaceflightnewsapi.net/v4/articles/?limit=500&ordering=-published_at&published_at_gte=${SINCE}`,
+  nasaNews: `https://www.nasa.gov/wp-json/wp/v2/press-release?per_page=100&after=${SINCE}&_fields=date_gmt,link,title`,
   launches: 'https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=15&mode=normal',
   apod: `https://api.nasa.gov/planetary/apod?thumbs=true&api_key=${NASA_API_KEY}`,
   iotd: 'https://www.nasa.gov/feeds/iotd-feed/',
@@ -62,6 +67,17 @@ async function get(url, as, { attempts = 2 } = {}) {
 
 const rssItems = (doc) => doc?.rss?.channel?.item
 
+/** Spaceflight News results across pages (a week is normally one page). */
+async function snapiArticles(url, maxPages = 5) {
+  const articles = []
+  for (let page = 0; url && page < maxPages; page++) {
+    const body = await get(url, 'json')
+    articles.push(...body.results)
+    url = body.next
+  }
+  return articles
+}
+
 /** Runs one source; logs and returns null instead of throwing. */
 async function attempt(label, task) {
   try {
@@ -77,8 +93,8 @@ async function attempt(label, task) {
 
 const [live, snapi, nasaNews, launches, apod] = await Promise.all([
   attempt('live feed', () => get(LIVE_FEED, 'json', { attempts: 1 })),
-  attempt('spaceflight news', async () => newsFromSnapi((await get(SOURCES.snapi, 'json')).results)),
-  attempt('nasa news', async () => newsFromRss(rssItems(await get(SOURCES.nasaNews, 'xml')), 'NASA')),
+  attempt('spaceflight news', async () => newsFromSnapi(await snapiArticles(SOURCES.snapi))),
+  attempt('nasa news', async () => newsFromNasaPressReleases(await get(SOURCES.nasaNews, 'json'))),
   attempt('launches', async () => upcomingLaunches((await get(SOURCES.launches, 'json')).results)),
   attempt('apod', async () => pictureFromApod(await get(SOURCES.apod, 'json', { attempts: 3 }))),
 ])

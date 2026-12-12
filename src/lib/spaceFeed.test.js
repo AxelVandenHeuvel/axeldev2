@@ -8,7 +8,7 @@ import {
   groupByDay,
   isFresh,
   mergeNews,
-  newsFromRss,
+  newsFromNasaPressReleases,
   newsFromSnapi,
   normalizeUrl,
   pictureFromApod,
@@ -34,7 +34,7 @@ test('normalizeUrl ignores protocol, www, query, hash and trailing slash', () =>
   )
 })
 
-test('newsFromSnapi and newsFromRss drop incomplete or non-http items', () => {
+test('newsFromSnapi and newsFromNasaPressReleases drop incomplete or non-http items', () => {
   const snapi = newsFromSnapi([
     { title: 'Good', url: 'https://a.com/1', news_site: 'SpaceNews', published_at: hoursAgo(1) },
     { title: 'No date', url: 'https://a.com/2', news_site: 'SpaceNews', published_at: 'nope' },
@@ -42,10 +42,13 @@ test('newsFromSnapi and newsFromRss drop incomplete or non-http items', () => {
   ])
   assert.deepEqual(snapi.map((s) => s.title), ['Good'])
 
-  // fast-xml-parser yields an object, not an array, for a single <item>.
-  const rss = newsFromRss({ title: 'One', link: 'https://nasa.gov/a', pubDate: 'Wed, 02 Dec 2026 10:00:00 +0000' }, 'NASA')
-  assert.equal(rss.length, 1)
-  assert.equal(rss[0].publishedAt, '2026-12-02T10:00:00.000Z')
+  const nasa = newsFromNasaPressReleases([
+    { title: { rendered: 'NASA Awards &#8216;Moon&#8217; Contract' }, link: 'https://www.nasa.gov/news-release/a/', date_gmt: '2026-12-02T10:00:00' },
+    { title: { rendered: 'No date' }, link: 'https://www.nasa.gov/news-release/b/' },
+  ])
+  assert.deepEqual(nasa, [
+    { title: 'NASA Awards ‘Moon’ Contract', url: 'https://www.nasa.gov/news-release/a/', source: 'NASA', publishedAt: '2026-12-02T10:00:00.000Z' },
+  ])
 })
 
 test('mergeNews sorts newest first and keeps the newest copy of each story', () => {
@@ -67,7 +70,7 @@ test('mergeNews sorts newest first and keeps the newest copy of each story', () 
   )
 })
 
-test('mergeNews drops stale, future-dated and picture posts, and applies the limit', () => {
+test('mergeNews drops stale, future-dated, picture and reference posts, and applies the limit', () => {
   const merged = mergeNews(
     [
       [
@@ -75,6 +78,7 @@ test('mergeNews drops stale, future-dated and picture posts, and applies the lim
         story('From the future', 'https://a.com/2', -5),
         story('APOD: A nebula', 'https://a.com/3', 1),
         story('Approach Above Africa', 'https://www.nasa.gov/image-article/approach/', 1),
+        story('Winglets', 'https://www.nasa.gov/aeronautics/aeronautics-stem/bga/winglets/', 1),
         story('Keep me', 'https://a.com/4', 2),
         story('And me', 'https://a.com/5', 3),
       ],

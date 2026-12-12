@@ -112,7 +112,8 @@ Only `europe2026` exists today.
 - **About, resume and contact** panel content lives in `src/pages/HomePage.jsx`.
 The resume panel embeds `public/resume/Axel_VandenHeuvel_2027.pdf`; replace that file to update it.
 To add a panel, add its key to `panels` in `src/lib/routes.js` and its content to `panelContent`.
-- **Space feed** sources: Spaceflight News API (aggregates ~40 outlets), NASA news RSS, Launch Library 2, and NASA APOD with NASA Image of the Day as its fallback.
+- **Space feed** sources: Spaceflight News API (aggregates ~40 outlets), NASA press releases (nasa.gov's WordPress API, since its RSS feeds mix in bulk-published reference pages), Launch Library 2, and NASA APOD with NASA Image of the Day as its fallback.
+News sources are asked for the whole past week rather than a fixed number of stories, and NASA's reference pages (`/aeronautics-stem/`) are filtered out wherever they come from.
 Any source that fails is carried over from the feed live on axelvh.dev, so a build never fails or blanks the page because of an upstream.
 `NASA_API_KEY` is a GitHub Actions secret; without it the script uses the rate-limited `DEMO_KEY`.
 Categories with a `page` field in `src/lib/routes.js` render a page from `categoryPages` in `src/App.jsx` instead of a post list.

@@ -16,7 +16,9 @@
 
 export const FEED_URL = '/space-feed.json'
 
-export const NEWS_LIMIT = 60
+// A week of space news is ~100 stories; the cap only guards against a runaway
+// source, it should never be what trims the week.
+export const NEWS_LIMIT = 500
 export const NEWS_MAX_AGE_DAYS = 7
 export const LAUNCH_LIMIT = 3
 
@@ -56,6 +58,15 @@ export function isPicturePost(item) {
   return /\/image-(article|detail)\//.test(item.url) || /^apod\b/i.test(item.title)
 }
 
+/**
+ * NASA's reference pages (the Beginner's Guide to Aeronautics and friends)
+ * get republished in bulk, hundreds at a time, and aggregators relay them as
+ * if they were news.
+ */
+export function isReferencePage(item) {
+  return /\/aeronautics-stem\//.test(item.url)
+}
+
 function titleKey(title) {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 }
@@ -86,11 +97,22 @@ export function newsFromSnapi(results) {
     .filter(Boolean)
 }
 
-/** RSS <item>s as parsed by fast-xml-parser. */
-export function newsFromRss(items, source) {
-  return [items ?? []]
-    .flat()
-    .map((i) => newsItem({ title: i.title, url: i.link, source, publishedAt: i.pubDate }))
+/**
+ * NASA press releases from nasa.gov's WordPress API
+ * (/wp-json/wp/v2/press-release). Its RSS feeds mix in every page NASA
+ * publishes, such as bulk-imported education pages, which drown the news.
+ * `date_gmt` has no zone suffix but is UTC.
+ */
+export function newsFromNasaPressReleases(posts) {
+  return (posts ?? [])
+    .map((p) =>
+      newsItem({
+        title: p.title?.rendered,
+        url: p.link,
+        source: 'NASA',
+        publishedAt: p.date_gmt ? `${p.date_gmt}Z` : null,
+      })
+    )
     .filter(Boolean)
 }
 
@@ -116,7 +138,7 @@ export function mergeNews(lists, { now = Date.now(), limit = NEWS_LIMIT, maxAgeD
     .flat()
     .filter((item) => {
       const time = Date.parse(item.publishedAt)
-      return isFresh(item, now, maxAgeDays) && time <= newest && !isPicturePost(item)
+      return isFresh(item, now, maxAgeDays) && time <= newest && !isPicturePost(item) && !isReferencePage(item)
     })
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
     .filter((item) => {
